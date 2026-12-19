@@ -1,16 +1,5 @@
-import { QdrantClient } from "@qdrant/js-client-rest";
-import dotenv from "dotenv";
-
-dotenv.config();
-
-const qdrant = new QdrantClient({
-    url: process.env.QDRANT_URL || "http://localhost:6333",
-    ...(process.env.QDRANT_API_KEY
-        ? { apiKey: process.env.QDRANT_API_KEY }
-        : {}),
-});
-
-const collectionName = "people";
+import { randomUUID } from "node:crypto";
+import { config, qdrantClient } from "./config.js";
 
 export async function storeEmbedding(embeddings, chunks, fileUrl) {
     if (!Array.isArray(embeddings) || embeddings.length === 0) {
@@ -24,18 +13,22 @@ export async function storeEmbedding(embeddings, chunks, fileUrl) {
         );
     }
 
-    const vectorSize = embeddings[0].length;
+    const vectorSize = config.geminiEmbeddingDimensions;
+    if (embeddings.some((embedding) => embedding.length !== vectorSize)) {
+        throw new Error(`Every embedding must have ${vectorSize} dimensions.`);
+    }
+
     try {
-        const { exists } = await qdrant.collectionExists(collectionName);
+        const { exists } = await qdrantClient.collectionExists(config.qdrantCollection);
 
         if (!exists) {
-            await qdrant.createCollection(collectionName, {
+            await qdrantClient.createCollection(config.qdrantCollection, {
                 vectors: { size: vectorSize, distance: "Cosine" },
             });
         }
 
         const points = chunks.map((chunk, index) => ({
-            id: index + 1,
+            id: randomUUID(),
             vector: embeddings[index],
             payload: {
                 text: chunk,
@@ -44,7 +37,7 @@ export async function storeEmbedding(embeddings, chunks, fileUrl) {
             },
         }));
 
-        await qdrant.upsert(collectionName, { points, wait: true });
+        await qdrantClient.upsert(config.qdrantCollection, { points, wait: true });
         return points.length;
     } catch (error) {
         if (error.status === 401 || error.status === 403) {

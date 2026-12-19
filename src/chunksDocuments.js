@@ -1,4 +1,6 @@
-export function chunkDocuments(documents, chunkSize = 1000) {
+import { config } from "./config.js";
+
+export function chunkDocuments(documents, chunkSize = config.chunkSize) {
     if (typeof documents !== "string") {
         throw new TypeError("documents must be a string");
     }

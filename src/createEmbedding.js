@@ -1,26 +1,19 @@
-import { GoogleGenAI } from "@google/genai";
-import dotenv from "dotenv";
+import { config, getGeminiClient } from "./config.js";
 
-dotenv.config();
-
-const apiKey = process.env.GEMINI_API_KEY;
-if (!apiKey) {
-    throw new Error("Missing GEMINI_API_KEY. Add it to the project .env file.");
-}
-
-const googleAI = new GoogleGenAI({ apiKey });
-
-export async function createEmbedding(chunks) {
+export async function createEmbedding(chunks, taskType = config.documentTaskType) {
     if (!Array.isArray(chunks) || chunks.length === 0) {
         throw new Error(
             "Cannot create embeddings: no text chunks were provided.",
         );
     }
 
-    const response = await googleAI.models.embedContent({
-        model: "gemini-embedding-001",
+    const response = await getGeminiClient().models.embedContent({
+        model: config.geminiEmbeddingModel,
         contents: chunks,
-        config: { taskType: "RETRIEVAL_DOCUMENT" },
+        config: {
+            taskType,
+            outputDimensionality: config.geminiEmbeddingDimensions,
+        },
     });
 
     const embeddings = response.embeddings?.map((item) => item.values);

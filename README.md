@@ -22,11 +22,11 @@ flowchart LR
 | 3 | Split documents into chunks | ✅ Implemented |
 | 4 | Create document embeddings with Gemini | ✅ Implemented |
 | 5 | Store chunks and embeddings in Qdrant | ✅ Implemented |
-| 6 | Accept a user query | ⏳ Upcoming |
-| 7 | Create an embedding for the query | ⏳ Upcoming |
-| 8 | Retrieve the most relevant chunks from Qdrant | ⏳ Upcoming |
-| 9 | Send the query and retrieved context to an LLM | ⏳ Upcoming |
-| 10 | Generate and return the final answer | ⏳ Upcoming |
+| 6 | Accept a user query | ✅ Implemented |
+| 7 | Create a query embedding | ✅ Implemented |
+| 8 | Retrieve relevant chunks from Qdrant | ✅ Implemented |
+| 9 | Send the query and context to Gemini | ✅ Implemented |
+| 10 | Generate the final answer | ✅ Implemented |
 
 ## Current indexing pipeline
 
@@ -63,18 +63,28 @@ Keep `.env` private; it is ignored by Git.
 npm start
 ```
 
+Ask a question against the indexed documents:
+
+```powershell
+npm run query -- "Where was Sam Altman born?"
+```
+
+## Configuration
+
+`src/config.js` reads project settings from `.env` and supplies defaults. Configure the embedding and answer models, vector dimensions, Qdrant collection, chunk size, retrieval limit, document path, and default query in `.env`.
+
 ## Project structure
 
 ```text
 src/
 ├── docs/                 # Text files for the knowledge base
 ├── chunksDocuments.js    # Splits documents into chunks
+├── config.js             # Central project and service configuration
 ├── createEmbedding.js    # Creates Gemini document embeddings
+├── generateResponse.js   # Generates grounded answers with Gemini
 ├── index.js              # Runs the indexing pipeline
 ├── loadDocuments.js      # Reads source documents
+├── query.js              # Runs query, retrieval, and response generation
+├── retrieveRelevantChunk.js # Searches the Qdrant collection
 └── storeEmbedding.js     # Stores vectors and text in Qdrant
 ```
-
-## Roadmap
-
-The next milestone is question answering: embed a user query, retrieve matching chunks from Qdrant, pass that context and the query to a language model, and return a grounded answer.
