@@ -79,7 +79,7 @@ Open `http://127.0.0.1:5173` in your browser. This runs the React UI and Node AP
 
 1. Push this repository to GitHub.
 2. Import the repository into Vercel. Keep the project root as the repository root, set the build command to `npm run build`, and the output directory to `dist`. Add `VITE_API_URL` with the Render API URL (you can set a temporary value and update it after Render deploys).
-3. Create a Render **Web Service** from the same repository. Use `npm install` as the build command and `npm start` as the start command. Add `GEMINI_API_KEY`, `QDRANT_URL`, `QDRANT_API_KEY`, and `FRONTEND_ORIGIN` in Render's environment settings. Set `FRONTEND_ORIGIN` to the exact Vercel site origin. Render supplies `PORT` automatically.
+3. Create a Render **Web Service** from the same repository. Use `npm install` as the build command and `npm start` as the start command. Add `GEMINI_API_KEY`, `QDRANT_URL`, `QDRANT_API_KEY`, and `FRONTEND_ORIGIN` in Render's environment settings. For Vercel deployment preview URLs, set `FRONTEND_ORIGIN` to `https://rag-project-*-yishant11s-projects.vercel.app`; Render supplies `PORT` automatically.
 4. Copy the Render service URL into Vercel's `VITE_API_URL` and redeploy. Keep Gemini and Qdrant keys only in Render, never in Vercel or a `VITE_` variable.
 
 Use a reachable Qdrant service, such as Qdrant Cloud; `localhost` on Render points to the Render instance itself. Render's free web service sleeps after 15 minutes without traffic and its filesystem is temporary, so it may take time to wake and local original-file links can expire after a restart. Keep `.env` private and out of Git.

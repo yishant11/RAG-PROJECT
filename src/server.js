@@ -71,10 +71,21 @@ function cleanFileName(value) {
     return name;
 }
 
+function isAllowedOrigin(origin) {
+    return config.frontendOrigins.some((allowedOrigin) => {
+        if (!allowedOrigin.includes("*")) return allowedOrigin === origin;
+        const pattern = allowedOrigin
+            .split("*")
+            .map((part) => part.replace(/[|\\{}()[\]^$+?.]/g, "\\$&"))
+            .join("[^/]+");
+        return new RegExp(`^${pattern}$`).test(origin);
+    });
+}
+
 function applyCors(request, response) {
     const origin = request.headers.origin;
     if (!origin) return true;
-    if (!config.frontendOrigins.includes(origin)) return false;
+    if (!isAllowedOrigin(origin)) return false;
     response.setHeader("access-control-allow-origin", origin);
     response.setHeader("vary", "Origin");
     response.setHeader("access-control-allow-methods", "GET, POST, OPTIONS");
@@ -97,14 +108,20 @@ async function handleRequest(request, response) {
 
     if (request.method === "GET" && pathname === "/api/status") {
         let qdrantConnected = false;
+        let qdrantError;
         try {
             await qdrantClient.collectionExists(config.qdrantCollection);
             qdrantConnected = true;
-        } catch {
-            // The UI reports disconnected; credentials and host stay private.
+        } catch (error) {
+            const status = Number(error.status ?? error.statusCode);
+            qdrantError = Number.isInteger(status)
+                ? `Qdrant returned HTTP ${status}. Check the database API key.`
+                : "Qdrant is unreachable. Check QDRANT_URL and the cluster status.";
+            console.error("Qdrant health check failed:", qdrantError);
         }
         sendJson(response, 200, {
             qdrantConnected,
+            ...(qdrantError ? { qdrantError } : {}),
             geminiConfigured: Boolean(process.env.GEMINI_API_KEY),
         });
         return;
