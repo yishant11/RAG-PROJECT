@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { config, qdrantClient } from "./config.js";
 
-export async function storeEmbedding(embeddings, chunks, fileUrl) {
+export async function storeEmbedding(embeddings, chunks, source, metadata = {}) {
     if (!Array.isArray(embeddings) || embeddings.length === 0) {
         throw new Error(
             "Cannot store embeddings: no embedding vectors were provided.",
@@ -18,6 +18,14 @@ export async function storeEmbedding(embeddings, chunks, fileUrl) {
         throw new Error(`Every embedding must have ${vectorSize} dimensions.`);
     }
 
+    const sourceUrl = source instanceof URL ? source.toString() : String(source);
+    let defaultFileName = sourceUrl;
+    try {
+        defaultFileName = decodeURIComponent(new URL(sourceUrl).pathname.split("/").pop());
+    } catch {
+        // A plain file name can be stored directly as the source.
+    }
+
     try {
         const { exists } = await qdrantClient.collectionExists(config.qdrantCollection);
 
@@ -32,8 +40,10 @@ export async function storeEmbedding(embeddings, chunks, fileUrl) {
             vector: embeddings[index],
             payload: {
                 text: chunk,
-                source: fileUrl.toString(),
+                source: sourceUrl,
+                fileName: metadata.fileName || defaultFileName,
                 chunkIndex: index + 1,
+                ...(metadata.documentId ? { documentId: metadata.documentId } : {}),
             },
         }));
 

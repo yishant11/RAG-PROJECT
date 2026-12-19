@@ -15,6 +15,8 @@ export const retrieveRelevantChunks = async (embedding, limit = config.retrieval
         id: point.id,
         score: point.score,
         source: point.payload?.source,
+        fileName: point.payload?.fileName,
+        documentId: point.payload?.documentId,
         text: point.payload?.text,
         chunkIndex: point.payload?.chunkIndex,
     }));

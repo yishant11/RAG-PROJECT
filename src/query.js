@@ -11,7 +11,9 @@ const relevantChunks = await retrieveRelevantChunks(embedding);
 
 console.log("Relevant chunks:");
 for (const chunk of relevantChunks) {
-    console.log(`- chunk ${chunk.chunkIndex} | score ${chunk.score.toFixed(4)} | ${chunk.source}`);
+    console.log(
+        `- chunk ${chunk.chunkIndex} | score ${chunk.score.toFixed(4)} | ${chunk.source}`,
+    );
 }
 
 const context = buildContext(relevantChunks);

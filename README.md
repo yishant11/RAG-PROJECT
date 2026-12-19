@@ -4,6 +4,10 @@
 
 The goal is to answer questions from your own text documents by retrieving relevant passages and providing them to a language model as context.
 
+## Workspace preview
+
+![Context RAG workspace](docs/context-ui.png)
+
 ## Pipeline
 
 ```mermaid
@@ -17,7 +21,7 @@ flowchart LR
 
 | Step | Stage | Status |
 | --- | --- | --- |
-| 1 | Add text files to the knowledge base | ✅ Sample files included |
+| 1 | Add text files to the knowledge base | ✅ Upload `.txt` files in the workspace |
 | 2 | Load documents | ✅ Implemented |
 | 3 | Split documents into chunks | ✅ Implemented |
 | 4 | Create document embeddings with Gemini | ✅ Implemented |
@@ -30,7 +34,7 @@ flowchart LR
 
 ## Current indexing pipeline
 
-The current entry point indexes `src/docs/sam.txt`. It loads and chunks the document, creates Gemini embeddings, and stores each chunk with its vector in the Qdrant collection named `people`. The terminal displays the chunks and a concise embedding summary.
+The web workspace lets you upload `.txt` files, then loads and chunks each file, creates Gemini embeddings, and stores the text and vectors in Qdrant. You can ask questions and inspect the retrieved source passages and relevance scores. The command-line indexer can still index `RAG_DOCUMENT_PATH` from `.env`.
 
 ## Getting started
 
@@ -60,22 +64,34 @@ Keep `.env` private; it is ignored by Git.
 ### Run indexing
 
 ```powershell
-npm start
+npm run index
 ```
 
-Ask a question against the indexed documents:
+### Open the web workspace
 
 ```powershell
-npm run query -- "Where was Sam Altman born?"
+npm run dev
 ```
+
+Open `http://127.0.0.1:5173` in your browser. This runs the React UI and Node API locally. Upload a `.txt` file to index it, then enter a question. For command-line question answering, run `npm run query -- "Where was Sam Altman born?"`.
+
+## Separate frontend and backend deployment
+
+1. Push this repository to GitHub.
+2. Import the repository into Vercel. Keep the project root as the repository root, set the build command to `npm run build`, and the output directory to `dist`. Add `VITE_API_URL` with the Render API URL (you can set a temporary value and update it after Render deploys).
+3. Create a Render **Web Service** from the same repository. Use `npm install` as the build command and `npm start` as the start command. Add `GEMINI_API_KEY`, `QDRANT_URL`, `QDRANT_API_KEY`, and `FRONTEND_ORIGIN` in Render's environment settings. Set `FRONTEND_ORIGIN` to the exact Vercel site origin. Render supplies `PORT` automatically.
+4. Copy the Render service URL into Vercel's `VITE_API_URL` and redeploy. Keep Gemini and Qdrant keys only in Render, never in Vercel or a `VITE_` variable.
+
+Use a reachable Qdrant service, such as Qdrant Cloud; `localhost` on Render points to the Render instance itself. Render's free web service sleeps after 15 minutes without traffic and its filesystem is temporary, so it may take time to wake and local original-file links can expire after a restart. Keep `.env` private and out of Git.
 
 ## Configuration
 
-`src/config.js` reads project settings from `.env` and supplies defaults. Configure the embedding and answer models, vector dimensions, Qdrant collection, chunk size, retrieval limit, document path, and default query in `.env`.
+`src/config.js` reads project settings from `.env` and supplies defaults. Configure the embedding and answer models, vector dimensions, Qdrant collection, chunk size, retrieval limit, document path, upload size, and default query in `.env`.
 
 ## Project structure
 
 ```text
+frontend/                # React user interface
 src/
 ├── docs/                 # Text files for the knowledge base
 ├── chunksDocuments.js    # Splits documents into chunks
@@ -86,5 +102,6 @@ src/
 ├── loadDocuments.js      # Reads source documents
 ├── query.js              # Runs query, retrieval, and response generation
 ├── retrieveRelevantChunk.js # Searches the Qdrant collection
+├── server.js             # Local web server and JSON API
 └── storeEmbedding.js     # Stores vectors and text in Qdrant
 ```

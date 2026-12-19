@@ -12,7 +12,10 @@ export async function generateResponse(context, question) {
     const interaction = await getGeminiClient().interactions.create({
         model: config.geminiGenerationModel,
         store: false,
-        input: `Answer the question using only the retrieved context below. If the context does not contain the answer, say that the indexed documents do not provide it. Keep the answer concise and do not add unsupported facts.\n\nQuestion:\n${question.trim()}\n\nRetrieved context:\n${context.trim()}`,
+        input: `Answer the question using only the retrieved context below.
+         If the context does not contain the answer,
+          say that the indexed documents do not provide it.
+          Keep the answer concise and do not add unsupported facts.\n\nQuestion:\n${question.trim()}\n\nRetrieved context:\n${context.trim()}`,
     });
 
     const answer = interaction.output_text?.trim();
