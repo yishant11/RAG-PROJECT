@@ -58,10 +58,10 @@ export const config = Object.freeze({
         5,
         "RAG_RETRIEVAL_LIMIT",
     ),
-    documentPath: process.env.RAG_DOCUMENT_PATH || "src/docs/sam.txt",
+    documentPath: process.env.RAG_DOCUMENT_PATH || "src/docs/sam.txt" || 'src/docs/elon.txt',
     defaultQuery:
         process.env.RAG_DEFAULT_QUERY ||
-        "Where was Sam Altman born? AND WHO IS SUNDAR PICHAI?",
+        "when and where elon musk born ?",
     documentTaskType: "RETRIEVAL_DOCUMENT",
     queryTaskType: "QUESTION_ANSWERING",
 });

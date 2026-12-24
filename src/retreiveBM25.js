@@ -10,7 +10,7 @@ export async function retreiveBM25(query) {
 
     const chunks = [];
 
-    for (const filepath of [config.documentPath]) {
+    for (const filepath of [config.documentPath, "src/docs/elon.txt"]) {
         const paragraph = chunkDocuments(await loadDocuments(filepath));
 
         // console.log(paragraph);
